@@ -167,12 +167,11 @@ func deleteTodoHandler(w http.ResponseWriter, req *http.Request) {
 	mu.Lock()
 	_, ok := todoCache[id]
 	if !ok {
+		mu.Unlock()
 		WriteJsonError(w, http.StatusNotFound, "Todo not found")
 		return
 	}
-	mu.Unlock()
 
-	mu.Lock()
 	delete(todoCache, id)
 	mu.Unlock()
 	WriteJsonResponse(w, http.StatusNoContent, nil)
