@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 	"strconv"
@@ -10,13 +9,13 @@ import (
 )
 
 type Todo struct {
-	Id        int    `json:"id"`
+	ID        int    `json:"id"`
 	Title     string `json:"title"`
 	Completed *bool  `json:"completed"`
 }
 
 var todoCache = make(map[int]Todo)
-var nextId = 1
+var nextID = 1
 
 // Use a read-write mutex to synchronize access to the todoCache map. This allows multiple goroutines to read from the map concurrently, but only one goroutine can write to it at a time.
 var mu = sync.RWMutex{}
@@ -33,7 +32,7 @@ func main() {
 	mux.HandleFunc("PUT /todos/{id}", updateTodoHandler)
 	mux.HandleFunc("DELETE /todos/{id}", deleteTodoHandler)
 
-	// Start the HTTP server on port 8080 and use the mux router to handle incoming requests.
+	// Start the HTTP server on port 3000 and use the mux router to handle incoming requests.
 	log.Println("Starting server on :3000")
 	log.Fatal(http.ListenAndServe(":3000", mux))
 }
@@ -59,7 +58,9 @@ func WriteJsonError(w http.ResponseWriter, status int, msg string) {
 }
 
 func helloHandler(w http.ResponseWriter, req *http.Request) {
-	fmt.Fprintf(w, "Hello, World!")
+	WriteJsonResponse(w, http.StatusOK, map[string]string{
+		"message": "Hello, World!",
+	})
 }
 
 func createTodoHandler(w http.ResponseWriter, req *http.Request) {
@@ -79,11 +80,11 @@ func createTodoHandler(w http.ResponseWriter, req *http.Request) {
 	}
 
 	mu.Lock()
-	todo.Id = nextId
-	nextId++
+	todo.ID = nextID
+	nextID++
 	completed := false
 	todo.Completed = &completed
-	todoCache[todo.Id] = todo
+	todoCache[todo.ID] = todo
 	mu.Unlock()
 
 	WriteJsonResponse(w, http.StatusCreated, todo)
