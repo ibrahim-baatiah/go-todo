@@ -1,0 +1,12 @@
+services:
+  db:
+    image: "postgres:latest"
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - /Users/ibrahim/Developer/go-todo/db_data:/var/lib/postgresql
