@@ -31,8 +31,8 @@ func main() {
 	mux.HandleFunc("GET /todos", h.GetAllTodosHandler)
 	mux.HandleFunc("GET /healthz", h.CheckDBHealth)
 	mux.HandleFunc("GET /todos/{id}", h.GetTodoByIdHandler)
-	mux.HandleFunc("PUT /todos/{id}", todo.UpdateTodoHandler)
-	mux.HandleFunc("DELETE /todos/{id}", todo.DeleteTodoHandler)
+	mux.HandleFunc("PUT /todos/{id}", h.UpdateTodoHandler)
+	mux.HandleFunc("DELETE /todos/{id}", h.DeleteTodoHandler)
 
 	// Start the HTTP server on port 3000 and use the mux router to handle incoming requests.
 	log.Println("Starting server on :3000")

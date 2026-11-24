@@ -122,55 +122,70 @@ func (h *Handler) GetTodoByIdHandler(w http.ResponseWriter, req *http.Request) {
 	WriteJsonResponse(w, http.StatusOK, todo)
 }
 
-func UpdateTodoHandler(w http.ResponseWriter, req *http.Request) {
+func (h *Handler) UpdateTodoHandler(w http.ResponseWriter, req *http.Request) {
 	// Extract the ID from the URL path.
 	id, err := strconv.Atoi(req.PathValue("id"))
 	if err != nil {
+		log.Printf("ID is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid ID")
 		return
 	}
 
 	var updatedTodo Todo
 	if err := json.NewDecoder(req.Body).Decode(&updatedTodo); err != nil {
+		log.Printf("JSON is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid JSON")
 		return
 	}
 
 	if updatedTodo.Title == "" || updatedTodo.Completed == nil {
+		log.Printf("Title or Completed fields are missing")
 		WriteJsonError(w, http.StatusBadRequest, "Title and Completed fields are required")
 		return
 	}
 
-	mu.Lock()
-	todo, ok := todoCache[id]
-	if !ok {
-		mu.Unlock()
-		WriteJsonError(w, http.StatusNotFound, "Todo not found")
+	err = h.db.QueryRow(req.Context(),
+		`UPDATE todos
+		 SET title = $2, completed = $3
+		 WHERE id = $1
+		 RETURNING id, title, completed, created_at`,
+		id, updatedTodo.Title, updatedTodo.Completed,
+	).Scan(&updatedTodo.ID, &updatedTodo.Title, &updatedTodo.Completed, &updatedTodo.CreatedAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		log.Printf("No rows with ID, %v", err)
+		WriteJsonError(w, http.StatusNotFound, "ID not found")
 		return
 	}
-	todo.Title = updatedTodo.Title
-	todo.Completed = updatedTodo.Completed
-	todoCache[id] = todo
-	mu.Unlock()
-
-	WriteJsonResponse(w, http.StatusOK, todo)
+	if err != nil {
+		log.Printf("Something went wrong while updating todo with ID %v, %v", id, err)
+		WriteJsonError(w, http.StatusInternalServerError, "Something went wrong")
+		return
+	}
+	WriteJsonResponse(w, http.StatusOK, updatedTodo)
 }
 
-func DeleteTodoHandler(w http.ResponseWriter, req *http.Request) {
+func (h *Handler) DeleteTodoHandler(w http.ResponseWriter, req *http.Request) {
 	id, err := strconv.Atoi(req.PathValue("id"))
 	if err != nil {
+		log.Printf("ID is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid ID")
 		return
 	}
-	mu.Lock()
-	_, ok := todoCache[id]
-	if !ok {
-		mu.Unlock()
-		WriteJsonError(w, http.StatusNotFound, "Todo not found")
+
+	tag, err := h.db.Exec(req.Context(),
+		`DELETE FROM todos WHERE id = $1`,
+		id,
+	)
+	if err != nil {
+		log.Printf("Failed to delete todo %d: %v", id, err)
+		WriteJsonError(w, http.StatusInternalServerError, "Failed to delete todo")
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		log.Printf("Unable to delete: No rows with ID %v", id)
+		WriteJsonError(w, http.StatusNotFound, "ID not found")
 		return
 	}
 
-	delete(todoCache, id)
-	mu.Unlock()
 	WriteJsonResponse(w, http.StatusNoContent, nil)
 }
