@@ -13,10 +13,9 @@ import (
 var schema string
 
 func CreateTables(ctx context.Context, pool *pgxpool.Pool) error {
-	log.Printf("schema SQL (%d bytes):\n%s", len(schema), schema)
 	if _, err := pool.Exec(ctx, schema); err != nil {
 		return fmt.Errorf("failed to create tables: %w", err)
 	}
-	log.Println("Tables created successfully!")
+	log.Println("Tables ready")
 	return nil
 }

@@ -1,6 +1,6 @@
 services:
   db:
-    image: "postgres:latest"
+    image: "postgres:19"
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -9,4 +9,6 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - /Users/ibrahim/Developer/go-todo/db_data:/var/lib/postgresql
+      - pgdate:/var/lib/postgresql
+volumes:
+  pgdate:

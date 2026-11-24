@@ -10,7 +10,7 @@ type Config struct {
 }
 
 func Load() (Config, error) {
-	url := os.Getenv("POSTGRES_URL") // Load environment variables from .env file if it exists
+	url := os.Getenv("DATABASE_URL")
 	if url == "" {
 		return Config{}, errors.New("DATABASE_URL is not set")
 	}

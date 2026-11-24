@@ -13,7 +13,7 @@ import (
 func ConnectToDatabase(cfg config.Config) (*pgxpool.Pool, error) {
 	ctx := context.Background()
 
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)			
 	if err != nil {
 		return nil, fmt.Errorf("failed to create connection pool: %w", err)
 	}
@@ -28,9 +28,8 @@ func ConnectToDatabase(cfg config.Config) (*pgxpool.Pool, error) {
 	log.Println("Connected to the database successfully!")
 	if err = CreateTables(ctx, pool); err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("Faoled to create table: %w", err)
+		return nil, fmt.Errorf("failed to create table: %w", err)
 	}
-	log.Println("Successuly created the tables")
 
 	return pool, nil
 }
