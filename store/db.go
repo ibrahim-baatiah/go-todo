@@ -13,7 +13,7 @@ import (
 func ConnectToDatabase(cfg config.Config) (*pgxpool.Pool, error) {
 	ctx := context.Background()
 
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)			
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create connection pool: %w", err)
 	}

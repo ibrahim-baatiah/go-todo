@@ -9,6 +9,6 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     volumes:
-      - pgdate:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql
 volumes:
-  pgdate:
+  pgdata:
