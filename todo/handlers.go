@@ -126,20 +126,17 @@ func (h *Handler) UpdateTodoHandler(w http.ResponseWriter, req *http.Request) {
 	// Extract the ID from the URL path.
 	id, err := strconv.Atoi(req.PathValue("id"))
 	if err != nil {
-		log.Printf("ID is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid ID")
 		return
 	}
 
 	var updatedTodo Todo
 	if err := json.NewDecoder(req.Body).Decode(&updatedTodo); err != nil {
-		log.Printf("JSON is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid JSON")
 		return
 	}
 
 	if updatedTodo.Title == "" || updatedTodo.Completed == nil {
-		log.Printf("Title or Completed fields are missing")
 		WriteJsonError(w, http.StatusBadRequest, "Title and Completed fields are required")
 		return
 	}
@@ -167,7 +164,6 @@ func (h *Handler) UpdateTodoHandler(w http.ResponseWriter, req *http.Request) {
 func (h *Handler) DeleteTodoHandler(w http.ResponseWriter, req *http.Request) {
 	id, err := strconv.Atoi(req.PathValue("id"))
 	if err != nil {
-		log.Printf("ID is not valid, %v", err)
 		WriteJsonError(w, http.StatusBadRequest, "Invalid ID")
 		return
 	}
