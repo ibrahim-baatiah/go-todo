@@ -16,6 +16,10 @@ import (
 
 func main() {
 
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(healthcheck())
+	}
+
 	shutdown, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
 
@@ -42,7 +46,6 @@ func main() {
 	mux.HandleFunc("GET /todos/{id}", h.GetTodoByIdHandler)
 	mux.HandleFunc("PUT /todos/{id}", h.UpdateTodoHandler)
 	mux.HandleFunc("DELETE /todos/{id}", h.DeleteTodoHandler)
-	mux.Handle("GET /slow", slow())
 
 	srv := &http.Server{
 		Addr:    ":3000",
@@ -79,10 +82,17 @@ func helloHandler(w http.ResponseWriter, req *http.Request) {
 	})
 }
 
-func slow() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		log.Printf("Sleep func started.")
-		time.Sleep(5 * time.Second)
-		log.Printf("Sleep func finished.")
-	})
+func healthcheck() int {
+	client := &http.Client{Timeout: 2 * time.Second}
+
+	resp, err := client.Get("http://localhost:3000/healthz")
+	if err != nil {
+		return 1
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }
