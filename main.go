@@ -15,6 +15,10 @@ import (
 )
 
 func main() {
+
+	shutdown, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+
 	// Create a mux router, it handles routing of requests to the appropriate handler functions.
 	mux := http.NewServeMux()
 
@@ -51,8 +55,6 @@ func main() {
 		log.Println("Starting server on :3000")
 		errCh <- srv.ListenAndServe()
 	}()
-	shutdown, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
-	defer stop()
 	select {
 	case err := <-errCh:
 		log.Printf("Stopped Listening %v", err)
@@ -60,10 +62,12 @@ func main() {
 		os.Exit(1)
 	case <-shutdown.Done():
 		log.Printf("Shutting down server...")
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 		defer cancel()
 		if err := srv.Shutdown(ctx); err != nil {
 			log.Printf("Shutdown with error: %v", err)
+			db.Close()
+			os.Exit(1)
 		}
 		log.Printf("Shutdown complete.")
 	}
