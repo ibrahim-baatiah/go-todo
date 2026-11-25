@@ -1,8 +1,13 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/ibrahim-baatiah/go-todo/config"
 	"github.com/ibrahim-baatiah/go-todo/store"
@@ -33,14 +38,47 @@ func main() {
 	mux.HandleFunc("GET /todos/{id}", h.GetTodoByIdHandler)
 	mux.HandleFunc("PUT /todos/{id}", h.UpdateTodoHandler)
 	mux.HandleFunc("DELETE /todos/{id}", h.DeleteTodoHandler)
+	mux.Handle("GET /slow", slow())
 
-	// Start the HTTP server on port 3000 and use the mux router to handle incoming requests.
-	log.Println("Starting server on :3000")
-	log.Fatal(http.ListenAndServe(":3000", mux))
+	srv := &http.Server{
+		Addr:    ":3000",
+		Handler: mux,
+	}
+
+	errCh := make(chan error, 1)
+	go func() {
+		// Start the HTTP server on port 3000 and use the mux router to handle incoming requests.
+		log.Println("Starting server on :3000")
+		errCh <- srv.ListenAndServe()
+	}()
+	shutdown, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
+	defer stop()
+	select {
+	case err := <-errCh:
+		log.Printf("Stopped Listening %v", err)
+		db.Close()
+		os.Exit(1)
+	case <-shutdown.Done():
+		log.Printf("Shutting down server...")
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(ctx); err != nil {
+			log.Printf("Shutdown with error: %v", err)
+		}
+		log.Printf("Shutdown complete.")
+	}
 }
 
 func helloHandler(w http.ResponseWriter, req *http.Request) {
 	todo.WriteJsonResponse(w, http.StatusOK, map[string]string{
 		"message": "Hello, World!",
+	})
+}
+
+func slow() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		log.Printf("Sleep func started.")
+		time.Sleep(5 * time.Second)
+		log.Printf("Sleep func finished.")
 	})
 }
