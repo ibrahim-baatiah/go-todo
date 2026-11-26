@@ -1,0 +1,5 @@
+# Your public IP in CIDR form (check with: curl -s https://checkip.amazonaws.com)
+my_ip_address = "puplic_IP_address/32"
+
+# Path to the SSH public key to upload to AWS
+ssh-key-path = "~/.ssh/your_key.pub"
