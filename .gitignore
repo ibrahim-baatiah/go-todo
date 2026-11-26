@@ -1,3 +1,6 @@
 .env
 /db_data
 .dockerignore
+.terraform/
+*.tfstate
+*.tfstate.*
