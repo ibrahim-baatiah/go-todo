@@ -71,7 +71,7 @@ locals {
 resource "aws_route_table_association" "main" {
   for_each = {
     for association in local.associations :
-    "${association.route_table_key}-${association.subnet_key}" => association
+    "${association.route_table_key}_${association.subnet_key}" => association
   }
 
   subnet_id = aws_subnet.main[each.value.subnet_key].id

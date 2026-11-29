@@ -1,6 +1,6 @@
-resource "aws_key_pair" "ec2-key" {
+resource "aws_key_pair" "go_webserver_key" {
   key_name   = "ec2-ssh-key"
-  public_key = file(pathexpand(var.ssh-key-path))
+  public_key = file(pathexpand(var.ssh_key_path))
 }
 
 module "vpc" {
@@ -11,7 +11,7 @@ module "vpc" {
   }
 
   subnets = {
-    public-subnet-1 = {
+    public_subnet_1 = {
       cidr_block        = "10.10.10.0/24"
       availability_zone = "us-east-1a"
       tags = {
@@ -27,7 +27,7 @@ module "vpc" {
 
   route_tables = {
     public = {
-      subnet_keys = ["public-subnet-1"]
+      subnet_keys = ["public_subnet_1"]
       routes = [
         {
           cidr_block = "0.0.0.0/0"
@@ -70,12 +70,12 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-resource "aws_instance" "go-webserver" {
+resource "aws_instance" "go_webserver" {
   ami           = data.aws_ami.ubuntu.id
   instance_type = "t3.small"
 
-  key_name  = aws_key_pair.ec2-key.key_name
-  subnet_id = module.vpc.subnet_ids["public-subnet-1"]
+  key_name  = aws_key_pair.go_webserver_key.key_name
+  subnet_id = module.vpc.subnet_ids["public_subnet_1"]
 
   vpc_security_group_ids = [
     module.security_group.sg_id
@@ -94,4 +94,29 @@ resource "aws_instance" "go-webserver" {
   tags = {
     Name = "EC2 hosting Go-Todo App"
   }
+}
+
+moved {
+  from = aws_key_pair.ec2-key
+  to   = aws_key_pair.go-webserver-key
+}
+
+moved {
+  from = aws_key_pair.go-webserver-key
+  to   = aws_key_pair.go_webserver_key
+}
+
+moved {
+  from = aws_instance.go-webserver
+  to   = aws_instance.go_webserver
+}
+
+moved {
+  from = module.vpc.aws_subnet.main["public-subnet-1"]
+  to   = module.vpc.aws_subnet.main["public_subnet_1"]
+}
+
+moved {
+  from = module.vpc.aws_route_table_association.main["public-public-subnet-1"]
+  to   = module.vpc.aws_route_table_association.main["public_public_subnet_1"]
 }

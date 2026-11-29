@@ -1,0 +1,8 @@
+plugin: amazon.aws.aws_ec2
+profile: terraform
+regions:
+  - us-east-1
+filters:
+  tag:Name: "EC2 hosting Go-Todo App"
+hostnames:
+  - ip-address

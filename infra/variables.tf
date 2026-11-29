@@ -1,4 +1,4 @@
-variable "ssh-key-path" {
+variable "ssh_key_path" {
   description = "An EC2 SSH key - Using my public key."
   type        = string
 }
