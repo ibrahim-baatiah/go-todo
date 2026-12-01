@@ -2,11 +2,6 @@
 - name: Setting up hosts with Docker & Docker Compose
   hosts: all
   tasks:
-    # - name: Install aptitude
-    #   apt:
-    #     name: aptitude
-    #     state: latest
-    #     update_cache: true
     - name: Install required system packges
       become: true
       ansible.builtin.apt:
@@ -14,34 +9,30 @@
           - ca-certificates
           - curl
           - software-properties-common
-          # - python3-pip
-          # - python3-venv
-          # - python3-setuptools
         state: present
         update_cache: true
+
     - name: Create keyrings directory
       become: true
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
+
     - name: Download Docker GPG key
       become: true
       ansible.builtin.get_url:
         url: https://download.docker.com/linux/ubuntu/gpg
         dest: /etc/apt/keyrings/docker.asc
         mode: "0644"
-        # force: true
-    # - name: De-armor Docker GPG key for apt
-    #   command: gpg --dearmor --yes --output /etc/apt/keyrings/docker.gpg /etc/apt/keyrings/docker.asc
-    #   args:
-    #     creates: /etc/apt/keyrings/docker.gpg
+
     - name: Add Docker repository
       become: true
       ansible.builtin.apt_repository:
         repo: "deb [signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
         state: present
         filename: docker
+
     - name: Update apt and install Docker Engine
       become: true
       ansible.builtin.apt:
@@ -53,22 +44,21 @@
           - docker-compose-plugin
         state: present
         update_cache: true
-    # - name: Install Docker Module for Python
-    #   become: true
-    #   pip:
-    #     name: docker
+
     - name: Let ubuntu user run Docker without sudo
       become: true
       ansible.builtin.user:
         name: ubuntu
         groups: docker
         append: true
+
     - name: Install Automatic Security Updates
       become: true
       ansible.builtin.apt:
         pkg:
           - unattended-upgrades
         state: present
+
     - name: Turn on Automatic Updates
       become: true
       ansible.builtin.copy:
@@ -77,9 +67,36 @@
           APT::Periodic::Update-Package-Lists "1";
           APT::Periodic::Unattended-Upgrade "1";
         mode: "0644"
+
     - name: Start and Enable the service
       become: true
       ansible.builtin.systemd_service:
         name: unattended-upgrades
         state: started
         enabled: true
+
+    - name: Create app directory
+      become: true
+      ansible.builtin.file:
+        path: /home/ubuntu/app
+        state: directory
+        mode: "0755"
+
+    - name: Copy docker-compose.yml to remote server
+      become: true
+      ansible.builtin.copy:
+        src: ../docker-compose.yml
+        dest: /home/ubuntu/app/docker-compose.yml
+
+    - name: Copy .env file to remote server
+      become: true
+      ansible.builtin.template:
+        src: templates/example.env
+        dest: /home/ubuntu/app/.env
+        mode: "0600"
+
+    - name: Start the application using Docker Compose
+      become: true
+      community.docker.docker_compose_v2:
+        project_src: /home/ubuntu/app
+        state: present
