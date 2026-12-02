@@ -89,10 +89,10 @@ func healthcheck() int {
 	if err != nil {
 		return 1
 	}
-			defer resp.Body.Close()
+	defer resp.Body.Close()
 
-			if resp.StatusCode != http.StatusOK {
-				return 1
-			}
-			return 0
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
 }
