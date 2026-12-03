@@ -41,14 +41,6 @@ resource "aws_route_table" "main" {
       cidr_block                = route.value.cidr_block
       gateway_id                = route.value.use_igw ? aws_internet_gateway.main[0].id : route.value.gateway_id
       nat_gateway_id            = route.value.nat_gateway_id
-      network_interface_id      = route.value.network_interface_id
-      transit_gateway_id        = route.value.transit_gateway_id
-      vpc_peering_connection_id = route.value.vpc_peering_connection_id
-      egress_only_gateway_id    = route.value.egress_only_gateway_id
-      local_gateway_id          = route.value.local_gateway_id
-      carrier_gateway_id        = route.value.carrier_gateway_id
-      core_network_arn          = route.value.core_network_arn
-      vpc_endpoint_id           = route.value.vpc_endpoint_id
     }
   }
 

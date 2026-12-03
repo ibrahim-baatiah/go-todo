@@ -46,7 +46,7 @@ module "security_group" {
   vpc_id = module.vpc.vpc_id
 
   ingress_rules = {
-    ssh  = { cidr = var.my_ip_address, protocol = "tcp", from_port = 22, to_port = 22 }
+    # ssh  = { cidr = var.my_ip_address, protocol = "tcp", from_port = 22, to_port = 22 }
     http = { cidr = var.my_ip_address, protocol = "tcp", from_port = 3000, to_port = 3000 }
   }
 
@@ -70,6 +70,33 @@ data "aws_ami" "ubuntu" {
   }
 }
 
+resource "aws_iam_role" "ssm_role" {
+  name = "ssm-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ssm_role_policy_attachment" {
+  role       = aws_iam_role.ssm_role.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_instance_profile" "ssm_instance_profile" {
+  name = "ssm-instance-profile"
+  role = aws_iam_role.ssm_role.name
+}
+
 resource "aws_instance" "go_webserver" {
   ami           = data.aws_ami.ubuntu.id
   instance_type = "t3.small"
@@ -90,7 +117,10 @@ resource "aws_instance" "go_webserver" {
 
   lifecycle {
     ignore_changes = [ami]
-  }
+  } 
+
+  iam_instance_profile = aws_iam_instance_profile.ssm_instance_profile.name
+
   tags = {
     Name = "EC2 hosting Go-Todo App"
   }
@@ -119,4 +149,32 @@ moved {
 moved {
   from = module.vpc.aws_route_table_association.main["public-public-subnet-1"]
   to   = module.vpc.aws_route_table_association.main["public_public_subnet_1"]
+}
+
+resource "aws_iam_openid_connect_provider" "oidc_provider" {
+  url = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+}
+
+resource "aws_iam_role" "github_actions_role" {
+  name = "github_action"
+
+  assume_role_policy = jsonencode({
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Effect": "Allow",
+                "Principal": {
+                    "Federated": aws_iam_openid_connect_provider.oidc_provider.arn
+                },
+                "Action": "sts:AssumeRoleWithWebIdentity",
+                "Condition": {
+                    "StringEquals": {
+                        "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                        "token.actions.githubusercontent.com:sub": "repo:ibrahim-baatiah@62605376/go-todo@1481388795:ref:refs/heads/main"
+                    }
+                }
+            }
+        ]
+  })
 }
