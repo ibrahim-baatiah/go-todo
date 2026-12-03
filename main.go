@@ -78,7 +78,7 @@ func main() {
 
 func helloHandler(w http.ResponseWriter, req *http.Request) {
 	todo.WriteJsonResponse(w, http.StatusOK, map[string]string{
-		"message": "Hello, World!",
+		"message": "Hello, World!\nThis is for testing the AWS OIDC provider and GitHub Actions workflow for CI/CD pipeline.",
 	})
 }
 
