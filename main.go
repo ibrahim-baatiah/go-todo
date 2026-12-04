@@ -42,7 +42,9 @@ func main() {
 	mux.HandleFunc("GET /{$}", helloHandler)
 	mux.HandleFunc("POST /todos", h.CreateTodoHandler)
 	mux.HandleFunc("GET /todos", h.GetAllTodosHandler)
-	mux.HandleFunc("GET /healthz", h.CheckDBHealth)
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	})
 	mux.HandleFunc("GET /todos/{id}", h.GetTodoByIdHandler)
 	mux.HandleFunc("PUT /todos/{id}", h.UpdateTodoHandler)
 	mux.HandleFunc("DELETE /todos/{id}", h.DeleteTodoHandler)
