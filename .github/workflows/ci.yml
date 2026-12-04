@@ -87,3 +87,11 @@ jobs:
           ansible-playbook -i inventory.aws_ec2.yml playbook.yml \
             --vault-password-file "$RUNNER_TEMP/vault_pass" \
             -e image_tag=${{ github.sha }}
+      - name: Run Health Check
+        run: |
+          if ! curl -f --retry 10 --retry-delay 3 --retry-all-errors \
+           http://$(aws ec2 describe-instances --filter "Name=tag:Name,Values=EC2 hosting Go-Todo App" \
+           "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text):3000/healthz; then
+            echo "Health check failed"
+            exit 1
+          fi
