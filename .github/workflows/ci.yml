@@ -81,7 +81,7 @@ jobs:
       - name: Run Ansible playbook
         working-directory: ./ansible
         env:
-          vault_password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+          VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
         run: |
           echo "$VAULT_PASS" > "$RUNNER_TEMP/vault_pass"
           ansible-playbook -i inventory.aws_ec2.yml playbook.yml \
