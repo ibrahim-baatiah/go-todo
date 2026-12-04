@@ -113,7 +113,7 @@ resource "aws_instance" "go_webserver" {
     http_tokens   = "required"
   }
 
-  associate_public_ip_address = true
+  # associate_public_ip_address = true
 
   lifecycle {
     ignore_changes = [ami]
@@ -126,30 +126,30 @@ resource "aws_instance" "go_webserver" {
   }
 }
 
-moved {
-  from = aws_key_pair.ec2-key
-  to   = aws_key_pair.go-webserver-key
-}
+# moved {
+#   from = aws_key_pair.ec2-key
+#   to   = aws_key_pair.go-webserver-key
+# }
 
-moved {
-  from = aws_key_pair.go-webserver-key
-  to   = aws_key_pair.go_webserver_key
-}
+# moved {
+#   from = aws_key_pair.go-webserver-key
+#   to   = aws_key_pair.go_webserver_key
+# }
 
-moved {
-  from = aws_instance.go-webserver
-  to   = aws_instance.go_webserver
-}
+# moved {
+#   from = aws_instance.go-webserver
+#   to   = aws_instance.go_webserver
+# }
 
-moved {
-  from = module.vpc.aws_subnet.main["public-subnet-1"]
-  to   = module.vpc.aws_subnet.main["public_subnet_1"]
-}
+# moved {
+#   from = module.vpc.aws_subnet.main["public-subnet-1"]
+#   to   = module.vpc.aws_subnet.main["public_subnet_1"]
+# }
 
-moved {
-  from = module.vpc.aws_route_table_association.main["public-public-subnet-1"]
-  to   = module.vpc.aws_route_table_association.main["public_public_subnet_1"]
-}
+# moved {
+#   from = module.vpc.aws_route_table_association.main["public-public-subnet-1"]
+#   to   = module.vpc.aws_route_table_association.main["public_public_subnet_1"]
+# }
 
 resource "aws_iam_openid_connect_provider" "oidc_provider" {
   url = "https://token.actions.githubusercontent.com"
@@ -215,5 +215,9 @@ resource "aws_iam_role_policy" "github_deploy" {
 
 resource "aws_s3_bucket" "ansible_bucket" {
   bucket = "go-todo-ansible-ssm-472002"
+}
 
+resource "aws_eip" "webserver_eip" {
+  instance = aws_instance.go_webserver.id
+  domain   = "vpc"
 }

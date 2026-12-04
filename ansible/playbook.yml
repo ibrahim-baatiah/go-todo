@@ -1,13 +1,13 @@
 ---
 - name: Setting up hosts with Docker & Docker Compose
   hosts: all
+  become: true
   vars:
     ansible_connection: aws_ssm
     ansible_aws_ssm_bucket_name: go-todo-ansible-ssm-472002
     ansible_aws_ssm_region: us-east-1
   tasks:
     - name: Install required system packges
-      become: true
       ansible.builtin.apt:
         pkg:
           - ca-certificates
@@ -17,28 +17,24 @@
         update_cache: true
 
     - name: Create keyrings directory
-      become: true
       ansible.builtin.file:
         path: /etc/apt/keyrings
         state: directory
         mode: "0755"
 
     - name: Download Docker GPG key
-      become: true
       ansible.builtin.get_url:
         url: https://download.docker.com/linux/ubuntu/gpg
         dest: /etc/apt/keyrings/docker.asc
         mode: "0644"
 
     - name: Add Docker repository
-      become: true
       ansible.builtin.apt_repository:
         repo: "deb [signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
         state: present
         filename: docker
 
     - name: Update apt and install Docker Engine
-      become: true
       ansible.builtin.apt:
         pkg:
           - docker-ce
@@ -50,21 +46,18 @@
         update_cache: true
 
     - name: Let ubuntu user run Docker without sudo
-      become: true
       ansible.builtin.user:
         name: ubuntu
         groups: docker
         append: true
 
     - name: Install Automatic Security Updates
-      become: true
       ansible.builtin.apt:
         pkg:
           - unattended-upgrades
         state: present
 
     - name: Turn on Automatic Updates
-      become: true
       ansible.builtin.copy:
         dest: /etc/apt/apt.conf.d/20auto-upgrades
         content: |
@@ -73,14 +66,12 @@
         mode: "0644"
 
     - name: Start and Enable the service
-      become: true
       ansible.builtin.systemd_service:
         name: unattended-upgrades
         state: started
         enabled: true
 
     - name: Create app directory
-      become: true
       ansible.builtin.file:
         path: /home/ubuntu/app
         owner: ubuntu
@@ -88,14 +79,12 @@
         mode: "0755"
 
     - name: Copy docker-compose.yml to remote server
-      become: true
       ansible.builtin.copy:
         src: ../compose.prod.yml
         dest: /home/ubuntu/app/docker-compose.yml
         owner: ubuntu
 
     - name: Copy .env file to remote server
-      become: true
       ansible.builtin.template:
         src: templates/prod.example.env
         dest: /home/ubuntu/app/.env
@@ -103,9 +92,22 @@
         mode: "0600"
 
     - name: Start the application using Docker Compose
-      become: true
       community.docker.docker_compose_v2:
         project_src: /home/ubuntu/app
         state: present
       environment:
         IMAGE_TAG: "{{ image_tag }}"
+
+    - name: Create Nginx directory
+      ansible.builtin.file:
+        path: /home/ubuntu/app/nginx
+        owner: ubuntu
+        state: directory
+        mode: "0755"
+
+    - name: Copy Nginx configuration to remote server
+      ansible.builtin.copy:
+        src: ../nginx/default.conf
+        dest: /home/ubuntu/app/nginx/default.conf
+        owner: ubuntu
+        mode: "0644"
