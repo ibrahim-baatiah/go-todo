@@ -88,17 +88,22 @@
         mode: "0755"
 
     - name: Copy docker-compose.yml to remote server
+      become: true
       ansible.builtin.copy:
         src: ../compose.prod.yml
         dest: /home/ubuntu/app/docker-compose.yml
+        owner: ubuntu
 
     - name: Copy .env file to remote server
+      become: true
       ansible.builtin.template:
         src: templates/prod.example.env
         dest: /home/ubuntu/app/.env
+        owner: ubuntu
         mode: "0600"
 
     - name: Start the application using Docker Compose
+      become: true
       community.docker.docker_compose_v2:
         project_src: /home/ubuntu/app
         state: present
