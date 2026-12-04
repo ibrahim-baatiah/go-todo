@@ -1,8 +1,5 @@
 name: CI pipeline
 
-permissions:
-  id-token: write
-
 on:
   pull_request:
     branches: [main]
@@ -58,10 +55,35 @@ jobs:
     runs-on: ubuntu-latest
     needs: push
     if: github.event_name == 'push'
+    permissions:
+      id-token: write
+      contents: read
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
       - name: Login to AWS
         uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN}}
           aws-region: us-east-1
-      - run: aws sts get-caller-identity
+      - name: Install Ansible
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.12
+      - name: Install Ansible + SSM plugin
+        run: |
+          pip install ansible boto3 botocore
+          ansible-galaxy collection install amazon.aws community.docker
+          if ! command -v session-manager-plugin; then
+            curl -sSLo /tmp/smp.deb https://s3.amazonaws.com/session-manager-downloads/plugin/latest/ubuntu_64bit/session-manager-plugin.deb
+            sudo dpkg -i /tmp/smp.deb
+          fi
+      - name: Run Ansible playbook
+        working-directory: ./ansible
+        env:
+          vault_password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          echo "$VAULT_PASS" > "$RUNNER_TEMP/vault_pass"
+          ansible-playbook -i inventory.aws_ec2.yml playbook.yml \
+            --vault-password-file "$RUNNER_TEMP/vault_pass" \
+            -e image_tag=${{ github.sha }}

@@ -178,3 +178,42 @@ resource "aws_iam_role" "github_actions_role" {
         ]
   })
 }
+
+resource "aws_iam_role_policy" "github_deploy" {
+  name = "go-todo-deploy"
+  role = aws_iam_role.github_actions_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ec2:DescribeInstances"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:StartSession", "ssm:TerminateSession", "ssm:ResumeSession"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+        Resource = "arn:aws:s3:::go-todo-ansible-ssm-472002/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetBucketLocation"]
+        Resource = [
+          aws_s3_bucket.ansible_bucket.arn,
+          "${aws_s3_bucket.ansible_bucket.arn}/*"
+
+        ]
+      }
+    ]
+  })
+}
+
+resource "aws_s3_bucket" "ansible_bucket" {
+  bucket = "go-todo-ansible-ssm-472002"
+
+}

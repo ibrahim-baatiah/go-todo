@@ -1,6 +1,10 @@
 ---
 - name: Setting up hosts with Docker & Docker Compose
   hosts: all
+  vars:
+    ansible_connection: aws_ssm
+    ansible_aws_ssm_bucket_name: go-todo-ansible-ssm-472002
+    ansible_aws_ssm_region: us-east-1
   tasks:
     - name: Install required system packges
       become: true
@@ -98,3 +102,5 @@
       community.docker.docker_compose_v2:
         project_src: /home/ubuntu/app
         state: present
+      environment:
+        IMAGE_TAG: "{{ image_tag }}"
