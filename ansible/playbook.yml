@@ -91,13 +91,6 @@
         owner: ubuntu
         mode: "0600"
 
-    - name: Start the application using Docker Compose
-      community.docker.docker_compose_v2:
-        project_src: /home/ubuntu/app
-        state: present
-      environment:
-        IMAGE_TAG: "{{ image_tag }}"
-
     - name: Create Nginx directory
       ansible.builtin.file:
         path: /home/ubuntu/app/nginx
@@ -111,3 +104,10 @@
         dest: /home/ubuntu/app/nginx/default.conf
         owner: ubuntu
         mode: "0644"
+
+    - name: Start the application using Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: /home/ubuntu/app
+        state: present
+      environment:
+        IMAGE_TAG: "{{ image_tag }}"
