@@ -146,7 +146,7 @@
           docker exec app-proxy-1 nginx -s reload
         mode: "0755"
 
-    handlers:
+  handlers:
     - name: Reload Nginx
       ansible.builtin.command:
         cmd: docker exec app-proxy-1 nginx -s reload
