@@ -111,3 +111,11 @@
         state: present
       environment:
         IMAGE_TAG: "{{ image_tag }}"
+
+    - name: Install Certbot
+      ansible.builtin.apt:
+        pkg:
+          - certbot
+          - python3-certbot-nginx
+        state: present
+        update_cache: true

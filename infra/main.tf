@@ -48,6 +48,7 @@ module "security_group" {
   ingress_rules = {
     # ssh  = { cidr = var.my_ip_address, protocol = "tcp", from_port = 22, to_port = 22 }
     http = { cidr = "0.0.0.0/0", protocol = "tcp", from_port = 80, to_port = 80 }
+    https = { cidr = "0.0.0.0/0", protocol = "tcp", from_port = 443, to_port = 443 }
   }
 
   egress_rules = {
@@ -126,31 +127,6 @@ resource "aws_instance" "go_webserver" {
   }
 }
 
-# moved {
-#   from = aws_key_pair.ec2-key
-#   to   = aws_key_pair.go-webserver-key
-# }
-
-# moved {
-#   from = aws_key_pair.go-webserver-key
-#   to   = aws_key_pair.go_webserver_key
-# }
-
-# moved {
-#   from = aws_instance.go-webserver
-#   to   = aws_instance.go_webserver
-# }
-
-# moved {
-#   from = module.vpc.aws_subnet.main["public-subnet-1"]
-#   to   = module.vpc.aws_subnet.main["public_subnet_1"]
-# }
-
-# moved {
-#   from = module.vpc.aws_route_table_association.main["public-public-subnet-1"]
-#   to   = module.vpc.aws_route_table_association.main["public_public_subnet_1"]
-# }
-
 resource "aws_iam_openid_connect_provider" "oidc_provider" {
   url = "https://token.actions.githubusercontent.com"
   client_id_list = ["sts.amazonaws.com"]
@@ -192,8 +168,16 @@ resource "aws_iam_role_policy" "github_deploy" {
       },
       {
         Effect   = "Allow"
-        Action   = ["ssm:StartSession", "ssm:TerminateSession", "ssm:ResumeSession"]
-        Resource = "*"
+        Action   = ["ssm:TerminateSession", "ssm:ResumeSession"]
+        Resource = "arn:aws:ssm:*:*:session/$${aws:userid}-*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:StartSession"]
+        Resource = [
+          aws_instance.go_webserver.arn,
+          "arn:aws:ssm:us-east-1:571996362189:document/SSM-SessionManagerRunShell"
+        ]
       },
       {
         Effect   = "Allow"

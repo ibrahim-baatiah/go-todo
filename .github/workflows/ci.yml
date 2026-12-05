@@ -88,11 +88,12 @@ jobs:
         working-directory: ./ansible
         env:
           VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+          IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
         run: |
           echo "$VAULT_PASS" > "$RUNNER_TEMP/vault_pass"
           ansible-playbook -i inventory.aws_ec2.yml playbook.yml \
             --vault-password-file "$RUNNER_TEMP/vault_pass" \
-            -e image_tag=${{ inputs.image_tag || github.sha }}
+            -e "image_tag=$IMAGE_TAG"
       - name: Run Health Check
         run: |
           if ! curl -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 3 --retry-all-errors \
