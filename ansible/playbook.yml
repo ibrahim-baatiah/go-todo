@@ -131,3 +131,17 @@
           --non-interactive --agree-tos -m admin@ibrahimdev.cloud
           --staging
         creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+
+    - name: Certificate Renewal
+      ansible.builtin.systemd_service:
+        name: certbot.timer
+        state: started
+        enabled: true
+
+    - name: Reload Nginx to apply new certificate
+      ansible.builtin.copy:
+        dest: /etc/letsencrypt/renewal-hooks/deploy/reload_nginx.sh
+        content: |
+          #!/bin/bash
+          docker exec app-proxy-1 nginx -s reload
+        mode: "0755"
