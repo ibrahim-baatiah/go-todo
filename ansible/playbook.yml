@@ -123,14 +123,14 @@
         project_src: /home/ubuntu/app
         state: present
 
-    - name: Request Let's Encrypt certificate (Staging)
+    - name: Request Let's Encrypt certificate
       ansible.builtin.command:
         cmd: >
           certbot certonly --webroot -w /var/www/certbot
           -d go-app.ibrahimdev.cloud 
           --non-interactive --agree-tos -m admin@ibrahimdev.cloud
-          --staging
-        creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+      creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+      notify: Reload Nginx
 
     - name: Certificate Renewal
       ansible.builtin.systemd_service:
@@ -138,10 +138,15 @@
         state: started
         enabled: true
 
-    - name: Reload Nginx to apply new certificate
+    - name: Reload Nginx to apply renewal certificate
       ansible.builtin.copy:
         dest: /etc/letsencrypt/renewal-hooks/deploy/reload_nginx.sh
         content: |
           #!/bin/bash
           docker exec app-proxy-1 nginx -s reload
         mode: "0755"
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.command:
+        cmd: docker exec app-proxy-1 nginx -s reload
