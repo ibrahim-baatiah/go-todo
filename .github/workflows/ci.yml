@@ -96,8 +96,7 @@ jobs:
       - name: Run Health Check
         run: |
           if ! curl -f --connect-timeout 5 --max-time 10 --retry 5 --retry-delay 3 --retry-all-errors \
-           http://$(aws ec2 describe-instances --filters "Name=tag:Name,Values=EC2 hosting Go-Todo App" \
-           "Name=instance-state-name,Values=running" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)/healthz; then
+           http://go-app.ibrahimdev.cloud/healthz; then
             echo "Health check failed"
             exit 1
           fi

@@ -47,7 +47,7 @@ module "security_group" {
 
   ingress_rules = {
     # ssh  = { cidr = var.my_ip_address, protocol = "tcp", from_port = 22, to_port = 22 }
-    http = { cidr = "0.0.0.0/0", protocol = "tcp", from_port = 3000, to_port = 3000 }
+    http = { cidr = "0.0.0.0/0", protocol = "tcp", from_port = 80, to_port = 80 }
   }
 
   egress_rules = {
