@@ -129,7 +129,7 @@
           certbot certonly --webroot -w /var/www/certbot
           -d go-app.ibrahimdev.cloud 
           --non-interactive --agree-tos -m admin@ibrahimdev.cloud
-      creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+        creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
       notify: Reload Nginx
 
     - name: Certificate Renewal
@@ -146,7 +146,7 @@
           docker exec app-proxy-1 nginx -s reload
         mode: "0755"
 
-  handlers:
+    handlers:
     - name: Reload Nginx
       ansible.builtin.command:
         cmd: docker exec app-proxy-1 nginx -s reload
