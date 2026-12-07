@@ -21,6 +21,8 @@ server {
     ssl_certificate /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/go-app.ibrahimdev.cloud/privkey.pem;
 
+    add_header X-Test v2;
+
     proxy_connect_timeout 3s;
     resolver 127.0.0.11 valid=10s;
 
