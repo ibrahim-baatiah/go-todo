@@ -4,7 +4,7 @@ A todo-list REST API in Go, backed by PostgreSQL. It runs with Docker Compose on
 
 I built this to learn Docker Compose, Terraform, Ansible and CI/CD from scratch, following the roadmap.sh [Multi-Container Application](https://roadmap.sh/projects/multi-container-service) project. The project suggests Node.js and MongoDB; I used Go and PostgreSQL instead.
 
-Live: https://go-app.ibrahimdev.cloud
+The AWS deployment has been torn down to save costs. Everything in this repo recreates it from scratch (see [Deploy from scratch](#deploy-from-scratch)).
 
 ## Architecture
 
@@ -52,8 +52,8 @@ flowchart LR
 All responses are JSON. Errors look like `{"error":"Not Found","message":"ID not found"}`.
 
 ```bash
-curl -X POST https://go-app.ibrahimdev.cloud/todos -d '{"title":"buy milk"}'
-curl -X PUT  https://go-app.ibrahimdev.cloud/todos/1 -d '{"title":"buy milk","completed":true}'
+curl -X POST localhost:3000/todos -d '{"title":"buy milk"}'
+curl -X PUT  localhost:3000/todos/1 -d '{"title":"buy milk","completed":true}'
 ```
 
 > The API is unauthenticated on purpose (that's the project spec). Anyone can create or delete todos.
