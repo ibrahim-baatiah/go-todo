@@ -98,19 +98,18 @@
         state: directory
         mode: "0755"
 
+    - name: Check Certificate exists
+      ansible.builtin.stat:
+        path: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+      register: cert_stat
+
     - name: Copy Nginx configuration to remote server
-      ansible.builtin.copy:
-        src: ../nginx/default.conf
+      ansible.builtin.template:
+        src: ../nginx/default.conf.j2
         dest: /home/ubuntu/app/nginx/default.conf
         owner: ubuntu
         mode: "0644"
-
-    - name: Install Certbot
-      ansible.builtin.apt:
-        pkg:
-          - certbot
-        state: present
-        update_cache: true
+      notify: Reload Nginx
 
     - name: Create directory for Certbot challenges
       ansible.builtin.file:
@@ -123,13 +122,34 @@
         project_src: /home/ubuntu/app
         state: present
 
+    - name: Install Certbot
+      ansible.builtin.apt:
+        pkg:
+          - certbot
+        state: present
+        update_cache: true
+
     - name: Request Let's Encrypt certificate
       ansible.builtin.command:
         cmd: >
           certbot certonly --webroot -w /var/www/certbot
           -d go-app.ibrahimdev.cloud 
           --non-interactive --agree-tos -m admin@ibrahimdev.cloud
+          {{ '--staging' if letsencrypt_staging else '' }}
         creates: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+      notify: Reload Nginx
+
+    - name: Check Certificate exists (After certbot)
+      ansible.builtin.stat:
+        path: /etc/letsencrypt/live/go-app.ibrahimdev.cloud/fullchain.pem
+      register: cert_stat
+
+    - name: Render full Nginx configuration
+      ansible.builtin.template:
+        src: ../nginx/default.conf.j2
+        dest: /home/ubuntu/app/nginx/default.conf
+        owner: ubuntu
+        mode: "0644"
       notify: Reload Nginx
 
     - name: Certificate Renewal

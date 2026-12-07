@@ -12,6 +12,7 @@ server {
     }
 }
 
+{% if cert_stat.stat.exists %}
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
@@ -31,3 +32,4 @@ server {
         proxy_pass $upstream;
     }
 }
+{% endif %}
