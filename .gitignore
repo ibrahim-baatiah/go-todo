@@ -4,3 +4,4 @@
 *.tfstate
 *.tfstate.*
 terraform.tfvars
+/deploy/k8s/01-goapp-env.yml
