@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: go-todo
+  labels:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: go-todo-postgres
+    app.kubernetes.io/version: "19"
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: go-todo
+spec:
+  selector:
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/instance: go-todo-postgres
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
