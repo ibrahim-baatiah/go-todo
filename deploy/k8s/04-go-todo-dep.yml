@@ -24,6 +24,7 @@ spec:
         app.kubernetes.io/component: api
         app.kubernetes.io/part-of: go-todo
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: go-todo
           image: ibrahim2122/go-todo:f2a19c2

@@ -24,6 +24,7 @@ spec:
         app.kubernetes.io/component: database
         app.kubernetes.io/part-of: go-todo
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: postgresql
           image: postgres:19
