@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: goapp
+  namespace: go-todo
+  lables:
+    app.kubernetes.io/name: goapp
+    app.kubernetes.io/instance: goapp-api
+    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: go-todo
+spec:
+  selector:
+    app.kubernetes.io/name: goapp
+    app.kubernetes.io/instance: goapp-api
+  ports:
+    - protocol: tcp
+      port: 80
+      targetPort: 3000
