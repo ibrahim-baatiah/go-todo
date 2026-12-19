@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Secret
 metadata:
-  name: goapp-env
-  namespace: go-todo-db
+  name: postgres-creds
+  namespace: go-todo
 type: Opaque
 data:
   POSTGRES_DB:
   POSTGRES_USER:
-  POSTGRES_PASSWORD:
+  POSTGRES_PASSWORD: 
