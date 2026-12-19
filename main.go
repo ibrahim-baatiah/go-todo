@@ -91,8 +91,8 @@ func healthcheck() int {
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusOK {
-		return 1
-	}
-	return 0
+		if resp.StatusCode != http.StatusOK {
+			return 1
+		}
+				return 0
 }

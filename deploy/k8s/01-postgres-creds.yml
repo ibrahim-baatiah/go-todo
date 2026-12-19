@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-creds
+  namespace: go-todo
+type: Opaque
+data:
+  POSTGRES_DB: dG9kb19hcHA=
+  POSTGRES_USER: dG9kb0FkbWlu
+  POSTGRES_PASSWORD: UGFzc3dvcmQxMjM0
