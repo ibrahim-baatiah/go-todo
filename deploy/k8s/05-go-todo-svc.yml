@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: goapp
     app.kubernetes.io/instance: goapp-api
-    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/version: "f2a19c2"
     app.kubernetes.io/component: api
     app.kubernetes.io/part-of: go-todo
 spec:
