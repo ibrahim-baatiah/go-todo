@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -14,21 +15,32 @@ import (
 )
 
 type Handler struct {
-	db *pgxpool.Pool
+	db      *pgxpool.Pool
+	dbReady *atomic.Bool
 }
 
-func PoolHandler(db *pgxpool.Pool) *Handler {
-	return &Handler{db: db}
+func PoolHandler(db *pgxpool.Pool, dbReady *atomic.Bool) *Handler {
+	return &Handler{
+		db:      db,
+		dbReady: dbReady,
+	}
 }
 
 func (h *Handler) CheckDBHealth(w http.ResponseWriter, req *http.Request) {
+	if !h.dbReady.Load() {
+		WriteJsonError(w, http.StatusServiceUnavailable, "Database not ready")
+		return
+	}
+
 	pingCtx, cancel := context.WithTimeout(req.Context(), 5*time.Second)
 	defer cancel()
+
 	if err := h.db.Ping(pingCtx); err != nil {
-		log.Printf("Cannot ping database, %v", err)
+		log.Printf("Cannot ping database: %v", err)
 		WriteJsonError(w, http.StatusServiceUnavailable, "Database unavailable")
 		return
 	}
+
 	WriteJsonResponse(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
