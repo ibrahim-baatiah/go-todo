@@ -28,6 +28,43 @@ spec:
       containers:
         - name: postgresql
           image: postgres:19
+
+          resources:
+            requests:
+              memory: "40Mi"
+              cpu: "25m"
+              ephemeral-storage: 256Mi
+            limits:
+              memory: "256Mi"
+              cpu: "512m"
+
+          startupProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB" -h 127.0.0.1
+            initialDelaySeconds: 3
+            failureThreshold: 10
+            periodSeconds: 5
+
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB" -h 127.0.0.1
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB" -h 127.0.0.1
+            initialDelaySeconds: 3
+            periodSeconds: 5
           envFrom:
             - secretRef:
                 name: postgres-creds

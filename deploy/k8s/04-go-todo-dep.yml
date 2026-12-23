@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: goapp
     app.kubernetes.io/instance: goapp-api
-    app.kubernetes.io/version: "1.0"
+    app.kubernetes.io/version: "71f1412"
     app.kubernetes.io/component: api
     app.kubernetes.io/part-of: go-todo
 spec:
@@ -20,15 +20,45 @@ spec:
       labels:
         app.kubernetes.io/name: goapp
         app.kubernetes.io/instance: goapp-api
-        app.kubernetes.io/version: "1.0"
+        app.kubernetes.io/version: "71f1412"
         app.kubernetes.io/component: api
         app.kubernetes.io/part-of: go-todo
     spec:
       automountServiceAccountToken: false
       containers:
         - name: go-todo
-          image: ibrahim2122/go-todo:f2a19c2
+          image: ibrahim2122/go-todo:71f1412
           imagePullPolicy: Never
+
+          resources:
+            requests:
+              memory: "16Mi"
+              cpu: "16m"
+              ephemeral-storage: 256Mi
+            limits:
+              memory: "128Mi"
+              cpu: "650m"
+
+          startupProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 10
+
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            periodSeconds: 5
+
           env:
             - name: POSTGRES_USER
               valueFrom:

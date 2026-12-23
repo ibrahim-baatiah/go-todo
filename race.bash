@@ -2,9 +2,16 @@
 # Race + deadlock test: run the server first with `go run -race .`, then run this script.
 set -u
 
-URL="${URL:-http://localhost:3000}"
-N="${N:-50}"
+URL="${URL:-http://localhost:8080}"
+N="${N:-124}"
+TOTAL_REQUESTS=1000
+EXTRA_REQUESTS=$((TOTAL_REQUESTS - (7 * N + 2 * (N / 2) + 3)))
 TIMEOUT=5 # seconds; a request that takes longer probably hit a deadlock
+
+if (( EXTRA_REQUESTS < 0 )); then
+  echo "FAIL: N=$N generates more than $TOTAL_REQUESTS requests." >&2
+  exit 1
+fi
 
 c() { curl -s -o /dev/null --max-time "$TIMEOUT" "$@"; }
 
@@ -44,13 +51,19 @@ if [[ "$code" != "200" ]]; then
   exit 1
 fi
 
+echo "4) Sending $EXTRA_REQUESTS additional GET requests to reach $TOTAL_REQUESTS..."
+for ((i = 0; i < EXTRA_REQUESTS; i++)); do
+  c "$URL/todos" &
+done
+wait
+
 code=$(curl -s -o /dev/null -w "%{http_code}" --max-time "$TIMEOUT" -X DELETE "$URL/todos/999999")
 if [[ "$code" != "404" ]]; then
   echo "FAIL: DELETE of a missing ID returned '$code', expected 404."
   exit 1
 fi
 
-echo "4) Remaining todos:"
+echo "5) Remaining todos:"
 curl -s --max-time "$TIMEOUT" "$URL/todos"
 echo
 echo "PASS: server still responsive. Also check the server terminal: no 'WARNING: DATA RACE'."

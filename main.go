@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -32,11 +33,31 @@ func main() {
 	}
 
 	db, err := store.ConnectToDatabase(cfg)
+	var dbReady atomic.Bool
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer db.Close()
-	h := todo.PoolHandler(db)
+	h := todo.PoolHandler(db, &dbReady)
+
+	go func() {
+		for {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+			err := store.InitializeDatabase(ctx, db)
+			cancel()
+
+			if err != nil {
+				dbReady.Store(false)
+				log.Printf("Database unavailable: %v. Retrying in 5 seconds...", err)
+			} else {
+				if !dbReady.Swap(true) {
+					log.Println("Database initialized successfully")
+				}
+			}
+			time.Sleep(5 * time.Second)
+		}
+	}()
 
 	// HandleFunc takes a pattern and a handler function. The pattern is the URL path, and the handler function is called when a request matches that pattern.
 	mux.HandleFunc("GET /{$}", helloHandler)
