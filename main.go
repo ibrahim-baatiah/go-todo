@@ -41,21 +41,43 @@ func main() {
 	h := todo.PoolHandler(db, &dbReady)
 
 	go func() {
-		for {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
 
-			err := store.InitializeDatabase(ctx, db)
+		tableInitialized := false
+
+		for {
+			ctx, cancel := context.WithTimeout(shutdown, 5*time.Second)
+
+			err := store.CheckConnectivity(ctx, db)
+
+			if err == nil && !tableInitialized {
+				err = store.CreateTables(ctx, db)
+
+				if err == nil {
+					tableInitialized = true
+				}
+			}
+
 			cancel()
+
+			if shutdown.Err() != nil {
+				return
+			}
 
 			if err != nil {
 				dbReady.Store(false)
-				log.Printf("Database unavailable: %v. Retrying in 5 seconds...", err)
-			} else {
-				if !dbReady.Swap(true) {
-					log.Println("Database initialized successfully")
-				}
+				log.Printf("Database not ready: %v. Retrying in 5 seconds...", err)
+			} else if !dbReady.Swap(true) {
+				log.Println("Database ready; schema initialized")
 			}
-			time.Sleep(5 * time.Second)
+
+			select {
+			case <-shutdown.Done():
+				log.Println("Stopping database monitor")
+				return
+			case <-ticker.C:
+			}
 		}
 	}()
 
