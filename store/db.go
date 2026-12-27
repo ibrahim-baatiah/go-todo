@@ -19,13 +19,9 @@ func ConnectToDatabase(cfg config.Config) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-func InitializeDatabase(ctx context.Context, pool *pgxpool.Pool) error {
+func CheckConnectivity(ctx context.Context, pool *pgxpool.Pool) error {
 	if err := pool.Ping(ctx); err != nil {
 		return fmt.Errorf("failed to ping database: %w", err)
-	}
-
-	if err := CreateTables(ctx, pool); err != nil {
-		return fmt.Errorf("failed to create table: %w", err)
 	}
 	return nil
 }

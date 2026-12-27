@@ -6,7 +6,7 @@ metadata:
   labels:
     app.kubernetes.io/name: goapp
     app.kubernetes.io/instance: goapp-api
-    app.kubernetes.io/version: "71f1412"
+    app.kubernetes.io/version: "ec8f86d"
     app.kubernetes.io/component: api
     app.kubernetes.io/part-of: go-todo
 spec:
@@ -20,21 +20,32 @@ spec:
       labels:
         app.kubernetes.io/name: goapp
         app.kubernetes.io/instance: goapp-api
-        app.kubernetes.io/version: "71f1412"
+        app.kubernetes.io/version: "ec8f86d"
         app.kubernetes.io/component: api
         app.kubernetes.io/part-of: go-todo
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: go-todo
-          image: ibrahim2122/go-todo:71f1412
+          image: ibrahim2122/go-todo:ec8f86d
           imagePullPolicy: Never
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
 
           resources:
             requests:
-              memory: "16Mi"
-              cpu: "16m"
-              ephemeral-storage: 256Mi
+              memory: "64Mi"
+              cpu: "25m"
+              ephemeral-storage: 32Mi
             limits:
               memory: "128Mi"
               cpu: "650m"

@@ -25,18 +25,45 @@ spec:
         app.kubernetes.io/part-of: go-todo
     spec:
       automountServiceAccountToken: false
+
+      volumes:
+        - name: postgres-run
+          emptyDir: {}
+        - name: postgres-data
+          emptyDir: {}
+
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+
       containers:
         - name: postgresql
           image: postgres:19
 
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+
+          volumeMounts:
+            - name: postgres-run
+              mountPath: /var/run/postgresql
+            - name: postgres-data
+              mountPath: /var/lib/postgresql
+
           resources:
             requests:
-              memory: "40Mi"
-              cpu: "25m"
+              memory: "128Mi"
+              cpu: "30m"
               ephemeral-storage: 256Mi
             limits:
               memory: "256Mi"
               cpu: "512m"
+              ephemeral-storage: "1Gi"
 
           startupProbe:
             exec:
