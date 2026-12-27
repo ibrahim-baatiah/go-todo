@@ -63,6 +63,7 @@ spec:
             limits:
               memory: "256Mi"
               cpu: "512m"
+              ephemeral-storage: "1Gi"
 
           startupProbe:
             exec:
